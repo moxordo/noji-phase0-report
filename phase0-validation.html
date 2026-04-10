@@ -1,0 +1,734 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Phase 0 Gateway Migration — Validation Report</title>
+<style>
+  :root {
+    --bg: #ffffff;
+    --fg: #1f2328;
+    --muted: #656d76;
+    --border: #d1d9e0;
+    --border-muted: #eaeef2;
+    --code-bg: #f6f8fa;
+    --code-border: #d1d9e0;
+    --link: #0969da;
+    --accent: #0969da;
+    --success: #1a7f37;
+    --success-bg: #dafbe1;
+    --warning: #9a6700;
+    --danger: #d1242f;
+    --table-stripe: #f6f8fa;
+    --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0d1117;
+      --fg: #e6edf3;
+      --muted: #848d97;
+      --border: #30363d;
+      --border-muted: #21262d;
+      --code-bg: #161b22;
+      --code-border: #30363d;
+      --link: #2f81f7;
+      --accent: #2f81f7;
+      --success: #3fb950;
+      --success-bg: #0f2912;
+      --warning: #d29922;
+      --danger: #f85149;
+      --table-stripe: #161b22;
+    }
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji";
+    line-height: 1.6;
+    color: var(--fg);
+    background: var(--bg);
+    margin: 0;
+    padding: 32px 16px;
+    font-size: 16px;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .container {
+    max-width: 960px;
+    margin: 0 auto;
+  }
+
+  header {
+    border-bottom: 2px solid var(--border);
+    padding-bottom: 16px;
+    margin-bottom: 24px;
+  }
+
+  h1 {
+    font-size: 2em;
+    font-weight: 600;
+    line-height: 1.25;
+    margin: 0 0 16px 0;
+    color: var(--fg);
+  }
+
+  h2 {
+    font-size: 1.5em;
+    font-weight: 600;
+    line-height: 1.25;
+    margin: 32px 0 16px 0;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border-muted);
+    color: var(--fg);
+  }
+
+  h3 {
+    font-size: 1.25em;
+    font-weight: 600;
+    line-height: 1.25;
+    margin: 24px 0 12px 0;
+    color: var(--fg);
+  }
+
+  p {
+    margin: 0 0 16px 0;
+  }
+
+  a {
+    color: var(--link);
+    text-decoration: none;
+  }
+
+  a:hover {
+    text-decoration: underline;
+  }
+
+  strong {
+    font-weight: 600;
+  }
+
+  ul {
+    padding-left: 24px;
+    margin: 0 0 16px 0;
+  }
+
+  li {
+    margin-bottom: 4px;
+  }
+
+  hr {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 32px 0;
+  }
+
+  code {
+    font-family: var(--mono);
+    font-size: 0.9em;
+    background: var(--code-bg);
+    border: 1px solid var(--code-border);
+    border-radius: 4px;
+    padding: 1px 6px;
+    white-space: nowrap;
+  }
+
+  pre {
+    background: var(--code-bg);
+    border: 1px solid var(--code-border);
+    border-radius: 6px;
+    padding: 16px;
+    overflow-x: auto;
+    margin: 0 0 16px 0;
+    line-height: 1.45;
+  }
+
+  pre code {
+    background: none;
+    border: none;
+    padding: 0;
+    font-size: 0.875em;
+    white-space: pre;
+  }
+
+  .meta {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 12px 16px;
+    margin: 16px 0;
+    font-size: 0.9em;
+  }
+
+  .meta-row {
+    display: flex;
+    margin: 4px 0;
+  }
+
+  .meta-label {
+    font-weight: 600;
+    min-width: 140px;
+    color: var(--muted);
+  }
+
+  .meta-value {
+    font-family: var(--mono);
+    font-size: 0.875em;
+    word-break: break-all;
+  }
+
+  table {
+    border-collapse: collapse;
+    width: 100%;
+    margin: 16px 0 24px 0;
+    font-size: 0.875em;
+    display: block;
+    overflow-x: auto;
+  }
+
+  table thead {
+    background: var(--code-bg);
+  }
+
+  table th {
+    font-weight: 600;
+    text-align: left;
+    padding: 10px 14px;
+    border: 1px solid var(--border);
+    white-space: nowrap;
+  }
+
+  table td {
+    padding: 8px 14px;
+    border: 1px solid var(--border);
+    vertical-align: top;
+  }
+
+  table tbody tr:nth-child(even) {
+    background: var(--table-stripe);
+  }
+
+  table code {
+    white-space: nowrap;
+    font-size: 0.9em;
+  }
+
+  .badge {
+    display: inline-block;
+    padding: 2px 10px;
+    border-radius: 12px;
+    font-size: 0.8em;
+    font-weight: 600;
+    line-height: 1.5;
+  }
+
+  .badge-success {
+    background: var(--success-bg);
+    color: var(--success);
+  }
+
+  .status-2xx { color: var(--success); font-weight: 600; }
+  .status-3xx { color: var(--warning); font-weight: 600; }
+  .status-4xx { color: var(--muted); font-weight: 600; }
+  .status-5xx { color: var(--danger); font-weight: 600; }
+
+  .check {
+    color: var(--success);
+    font-weight: 700;
+    font-size: 1.1em;
+  }
+
+  .callout {
+    border-left: 4px solid var(--accent);
+    background: var(--code-bg);
+    padding: 12px 16px;
+    margin: 16px 0;
+    border-radius: 0 6px 6px 0;
+  }
+
+  .callout-success {
+    border-left-color: var(--success);
+    background: var(--success-bg);
+  }
+
+  .callout-warning {
+    border-left-color: var(--warning);
+  }
+
+  .checklist {
+    list-style: none;
+    padding-left: 0;
+  }
+
+  .checklist li {
+    padding-left: 28px;
+    position: relative;
+    margin-bottom: 8px;
+  }
+
+  .checklist li.done::before {
+    content: "✓";
+    position: absolute;
+    left: 4px;
+    color: var(--success);
+    font-weight: 700;
+  }
+
+  .checklist li.pending::before {
+    content: "○";
+    position: absolute;
+    left: 4px;
+    color: var(--muted);
+    font-weight: 700;
+  }
+
+  .toc {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 16px 20px;
+    margin: 0 0 24px 0;
+  }
+
+  .toc-title {
+    font-weight: 600;
+    margin-bottom: 8px;
+    font-size: 0.9em;
+    text-transform: uppercase;
+    color: var(--muted);
+    letter-spacing: 0.05em;
+  }
+
+  .toc ul {
+    padding-left: 20px;
+    margin: 0;
+  }
+
+  .toc a {
+    font-size: 0.95em;
+  }
+
+  .summary-card {
+    background: var(--success-bg);
+    border: 1px solid var(--success);
+    border-radius: 8px;
+    padding: 16px 20px;
+    margin: 16px 0 24px 0;
+  }
+
+  .summary-card strong {
+    color: var(--success);
+  }
+
+  .stats {
+    display: flex;
+    gap: 16px;
+    margin: 16px 0;
+    flex-wrap: wrap;
+  }
+
+  .stat {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 16px 20px;
+    flex: 1;
+    min-width: 180px;
+  }
+
+  .stat-label {
+    font-size: 0.8em;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 4px;
+  }
+
+  .stat-value {
+    font-size: 1.5em;
+    font-weight: 700;
+    color: var(--fg);
+  }
+
+  .stat-detail {
+    font-size: 0.85em;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+
+  @media (max-width: 640px) {
+    body { padding: 16px 12px; font-size: 15px; }
+    h1 { font-size: 1.5em; }
+    h2 { font-size: 1.25em; }
+    h3 { font-size: 1.1em; }
+    pre { font-size: 0.8em; }
+    .meta-label { min-width: 100px; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+<header>
+  <h1>Phase 0 Gateway Migration — Validation Report</h1>
+  <div style="display:flex; gap:12px; margin-bottom:16px; flex-wrap:wrap;">
+    <a href="./" style="padding:6px 12px; border:1px solid var(--border); border-radius:6px; font-size:0.875em; text-decoration:none;">← Reports index</a>
+    <a href="./httproutes.html" style="padding:6px 12px; border:1px solid var(--border); border-radius:6px; font-size:0.875em; text-decoration:none;">EKS HTTPRoutes Reference</a>
+  </div>
+  <div class="meta">
+    <div class="meta-row"><span class="meta-label">Date:</span><span class="meta-value">2026-04-10</span></div>
+    <div class="meta-row"><span class="meta-label">Cluster:</span><span class="meta-value">dormitory-a-noji-prod (EKS)</span></div>
+    <div class="meta-row"><span class="meta-label">NLB:</span><span class="meta-value">k8s-noji-nojingin-4bc7d727bd-d0dac97fc5035502.elb.us-east-2.amazonaws.com (18.216.235.184)</span></div>
+    <div class="meta-row"><span class="meta-label">Target:</span><span class="meta-value">Hetzner production server 162.55.234.20</span></div>
+    <div class="meta-row"><span class="meta-label">User-Agent:</span><span class="meta-value">phase0-smoke-test/fd-1051-final-report</span></div>
+  </div>
+</header>
+
+<nav class="toc">
+  <div class="toc-title">Contents</div>
+  <ul>
+    <li><a href="#summary">Summary</a></li>
+    <li><a href="#architecture">Architecture Under Test</a></li>
+    <li><a href="#test-execution">Test Execution</a></li>
+    <li><a href="#log-verification">Hetzner Vhost Log Verification</a></li>
+    <li><a href="#findings">Key Findings</a></li>
+    <li><a href="#reproduction">Reproduction</a></li>
+    <li><a href="#prerequisites">Prerequisites to DNS Cutover</a></li>
+  </ul>
+</nav>
+
+<h2 id="summary">Summary</h2>
+
+<div class="summary-card">
+  <strong>✓ Phase 0 proxy-back is fully validated on the production EKS cluster.</strong>
+  All 32 smoke test requests route correctly through the Gateway Fabric → per-domain hetzner-upstream Service → Hetzner production vhost. Each domain lands in its correct Hetzner nginx vhost log, confirming that TLS SNI + Host header routing work end-to-end.
+</div>
+
+<div class="stats">
+  <div class="stat">
+    <div class="stat-label">Tests Passed</div>
+    <div class="stat-value">32 / 32</div>
+    <div class="stat-detail">All routes match expected behavior</div>
+  </div>
+  <div class="stat">
+    <div class="stat-label">Hetzner Vhosts Verified</div>
+    <div class="stat-value">4 / 4</div>
+    <div class="stat-detail">Each domain hits its correct vhost log</div>
+  </div>
+  <div class="stat">
+    <div class="stat-label">Test Duration</div>
+    <div class="stat-value">34 s</div>
+    <div class="stat-detail">2026-04-10T04:41:06 — 04:41:40 UTC</div>
+  </div>
+</div>
+
+<p><strong>No DNS changes have been made.</strong> All tests use <code>curl --resolve</code> to hit the EKS NLB directly with forged Host headers, simulating the post-cutover state without touching DNS.</p>
+
+<hr>
+
+<h2 id="architecture">Architecture Under Test</h2>
+
+<pre><code>Client                   EKS Gateway Fabric (prod NLB 18.216.235.184)      Hetzner (162.55.234.20)
+  │                       │                                                 │
+  │ curl --resolve         │                                                │
+  │ noji.io:443:NLB_IP     │                                                │
+  ├──────────────────────►│                                                 │
+  │   Host: noji.io        │  HTTPRoute: phase0-noji-io                     │
+  │   SNI: noji.io         │    ↓                                           │
+  │                        │  backendRef: hetzner-upstream-noji             │
+  │                        │    ↓                                           │
+  │                        │  BackendTLSPolicy: SNI = noji.io               │
+  │                        │    ↓                                           │
+  │                        │  EndpointSlice: 162.55.234.20:443              │
+  │                        ├───────────────────────────────────────────────►│
+  │                        │   TLS (SNI: noji.io, cert: *.noji.io)          │
+  │                        │   Host: noji.io                                 │
+  │                        │                                                 │ → production-frontend.conf
+  │                        │                                                 │ → @frontend_next or @landing_next
+  │                        │◄───────────────────────────────────────────────┤
+  │◄───────────────────────┤                                                 │
+  │                        │                                                 │</code></pre>
+
+<h3>Per-Domain Upstream Mapping</h3>
+
+<p>Each Hetzner vhost has its own upstream Service + BackendTLSPolicy to ensure correct SNI routing:</p>
+
+<table>
+<thead>
+<tr><th>HTTPRoute</th><th>Hostnames</th><th>Backend Service</th><th>SNI (BackendTLSPolicy)</th></tr>
+</thead>
+<tbody>
+<tr><td><code>phase0-noji-io</code></td><td>noji.io</td><td><code>hetzner-upstream-noji</code></td><td><code>noji.io</code></td></tr>
+<tr><td><code>phase0-content</code></td><td>content.noji.io</td><td><code>hetzner-upstream-content</code></td><td><code>content.noji.io</code></td></tr>
+<tr><td><code>phase0-api-de</code></td><td>api-de.noji.io, api-proxy-us.noji.io</td><td><code>hetzner-upstream-api-de</code></td><td><code>api-de.noji.io</code></td></tr>
+<tr><td><code>phase0-ai-api</code></td><td>ai-api.noji.io</td><td><code>hetzner-upstream-ai-api</code></td><td><code>ai-api.noji.io</code></td></tr>
+<tr><td><code>phase0-redirect-www</code></td><td>www.noji.io</td><td>(301 → noji.io)</td><td>—</td></tr>
+<tr><td><code>phase0-redirect-app</code></td><td>app.noji.io</td><td>(301 → noji.io)</td><td>—</td></tr>
+<tr><td><code>http-to-https-redirect</code></td><td>*.noji.io, noji.io</td><td>(301 → https)</td><td>—</td></tr>
+</tbody>
+</table>
+
+<hr>
+
+<h2 id="test-execution">Test Execution</h2>
+
+<p>All requests sent via <code>curl --resolve</code> against the prod NLB IP with User-Agent <code>phase0-smoke-test/fd-1051-final-report</code> for easy log filtering.</p>
+
+<p><strong>Test window:</strong> 2026-04-10T04:41:06Z — 2026-04-10T04:41:40Z (34 seconds)</p>
+
+<h3>Test Results</h3>
+
+<table>
+<thead>
+<tr><th>#</th><th>Group</th><th>Request</th><th>Status</th><th>Expected</th><th>Match</th></tr>
+</thead>
+<tbody>
+<tr><td>1</td><td>A1</td><td><code>ai-api.noji.io/</code></td><td class="status-4xx">404</td><td>404 (no root handler)</td><td class="check">✓</td></tr>
+<tr><td>2</td><td>B1</td><td><code>content.noji.io/</code></td><td class="status-2xx">200</td><td>200 (WordPress)</td><td class="check">✓</td></tr>
+<tr><td>3</td><td>C1a</td><td><code>api-de.noji.io/api/health/database</code></td><td class="status-2xx">200</td><td>200 (Rails)</td><td class="check">✓</td></tr>
+<tr><td>4</td><td>C1b</td><td><code>api-proxy-us.noji.io/api/health/database</code></td><td class="status-2xx">200</td><td>200 (Rails)</td><td class="check">✓</td></tr>
+<tr><td>5</td><td>D0-WWW</td><td><code>www.noji.io/</code></td><td class="status-3xx">301</td><td>301 → noji.io</td><td class="check">✓</td></tr>
+<tr><td>6</td><td>D0-APP</td><td><code>app.noji.io/</code></td><td class="status-3xx">301</td><td>301 → noji.io</td><td class="check">✓</td></tr>
+<tr><td>7</td><td>D1</td><td><code>noji.io/</code></td><td class="status-2xx">200</td><td>200 (homepage)</td><td class="check">✓</td></tr>
+<tr><td>8</td><td>D4a</td><td><code>noji.io/blog/</code></td><td class="status-2xx">200</td><td>200</td><td class="check">✓</td></tr>
+<tr><td>9</td><td>D4b</td><td><code>noji.io/ios/</code></td><td class="status-2xx">200</td><td>200</td><td class="check">✓</td></tr>
+<tr><td>10</td><td>D4c</td><td><code>noji.io/android/</code></td><td class="status-2xx">200</td><td>200</td><td class="check">✓</td></tr>
+<tr><td>11</td><td>D4d</td><td><code>noji.io/spanish-flashcards/</code></td><td class="status-2xx">200</td><td>200</td><td class="check">✓</td></tr>
+<tr><td>12</td><td>D4e</td><td><code>noji.io/ai-flashcard-generator/</code></td><td class="status-2xx">200</td><td>200</td><td class="check">✓</td></tr>
+<tr><td>13</td><td>D5a</td><td><code>noji.io/de/</code></td><td class="status-2xx">200</td><td>200 (locale)</td><td class="check">✓</td></tr>
+<tr><td>14</td><td>D5b</td><td><code>noji.io/ja/</code></td><td class="status-2xx">200</td><td>200 (locale)</td><td class="check">✓</td></tr>
+<tr><td>15</td><td>D5c</td><td><code>noji.io/es/</code></td><td class="status-2xx">200</td><td>200 (locale)</td><td class="check">✓</td></tr>
+<tr><td>16</td><td>D6</td><td><code>noji.io/_next/data/test.json</code></td><td class="status-4xx">404</td><td>404 (fake path)</td><td class="check">✓</td></tr>
+<tr><td>17</td><td>D7a</td><td><code>noji.io/_next/static/test.js</code></td><td class="status-4xx">404</td><td>404 (fake path)</td><td class="check">✓</td></tr>
+<tr><td>18</td><td>D7b</td><td><code>noji.io/_next/image?url=test&amp;w=64&amp;q=75</code></td><td class="status-3xx">308</td><td>308 (Next.js redirect)</td><td class="check">✓</td></tr>
+<tr><td>19</td><td>D8a</td><td><code>noji.io/js/test.js</code></td><td class="status-4xx">404</td><td>404 (fake path)</td><td class="check">✓</td></tr>
+<tr><td>20</td><td>D8b</td><td><code>noji.io/icons/test.png</code></td><td class="status-4xx">404</td><td>404 (fake path)</td><td class="check">✓</td></tr>
+<tr><td>21</td><td>D10</td><td><code>noji.io/favicon-32x32.png</code></td><td class="status-2xx">200</td><td>200</td><td class="check">✓</td></tr>
+<tr><td>22</td><td>D12</td><td><code>noji.io/api/health/database</code></td><td class="status-3xx">301</td><td>301 (trailing slash)</td><td class="check">✓</td></tr>
+<tr><td>23</td><td>D13</td><td><code>noji.io/robots.txt</code></td><td class="status-2xx">200</td><td>200</td><td class="check">✓</td></tr>
+<tr><td>24</td><td>D14</td><td><code>noji.io/legal/terms</code></td><td class="status-3xx">301</td><td>301 → Google Docs</td><td class="check">✓</td></tr>
+<tr><td>25</td><td>D15a</td><td><code>noji.io/.well-known/apple-app-site-association</code></td><td class="status-2xx">200</td><td>200 (iOS deeplink)</td><td class="check">✓</td></tr>
+<tr><td>26</td><td>D15b</td><td><code>noji.io/.well-known/assetlinks.json</code></td><td class="status-2xx">200</td><td>200 (Android deeplink)</td><td class="check">✓</td></tr>
+<tr><td>27</td><td>D17a</td><td><code>noji.io/decks</code></td><td class="status-3xx">307</td><td>307 (auth redirect)</td><td class="check">✓</td></tr>
+<tr><td>28</td><td>D17b</td><td><code>noji.io/login</code></td><td class="status-2xx">200</td><td>200</td><td class="check">✓</td></tr>
+<tr><td>29</td><td>D17c</td><td><code>noji.io/sign-up</code></td><td class="status-2xx">200</td><td>200</td><td class="check">✓</td></tr>
+<tr><td>30</td><td>D17d</td><td><code>noji.io/get-started</code></td><td class="status-2xx">200</td><td>200</td><td class="check">✓</td></tr>
+<tr><td>31</td><td>D17e</td><td><code>noji.io/settings</code></td><td class="status-4xx">404</td><td>404</td><td class="check">✓</td></tr>
+<tr><td>32</td><td>HTTP</td><td><code>http://noji.io/</code> (port 80)</td><td class="status-3xx">301</td><td>301 → HTTPS</td><td class="check">✓</td></tr>
+</tbody>
+</table>
+
+<p><strong>Total: 32 / 32 passed.</strong></p>
+
+<hr>
+
+<h2 id="log-verification">Hetzner Vhost Log Verification</h2>
+
+<p>Every request was confirmed to land in the <strong>correct</strong> Hetzner nginx vhost log — proving that TLS SNI, Host header, and server_name matching all work correctly end-to-end.</p>
+
+<h3>Hit Counts Per Vhost</h3>
+
+<table>
+<thead>
+<tr><th>Hetzner Vhost</th><th>Log File</th><th>Hits</th><th>Expected Domains</th></tr>
+</thead>
+<tbody>
+<tr>
+  <td><strong>noji.io</strong> (production-frontend)</td>
+  <td><code>/var/www/web/production/log/nginx.access.log</code></td>
+  <td><strong>24</strong></td>
+  <td>noji.io, www.noji.io, app.noji.io (redirects)</td>
+</tr>
+<tr>
+  <td><strong>api-de.noji.io</strong> (api-production)</td>
+  <td><code>/var/www/ankipro/api-production/log/nginx.access.log</code></td>
+  <td><strong>2</strong></td>
+  <td>api-de.noji.io, api-proxy-us.noji.io</td>
+</tr>
+<tr>
+  <td><strong>content.noji.io</strong> (landing-back)</td>
+  <td><code>/var/www/ankipro/landing-back/log/nginx.access.log</code></td>
+  <td><strong>1</strong></td>
+  <td>content.noji.io</td>
+</tr>
+<tr>
+  <td><strong>ai-api.noji.io</strong> (ai-api)</td>
+  <td><code>/var/www/ankipro/ai-api/log/nginx.access.log</code></td>
+  <td><strong>1</strong></td>
+  <td>ai-api.noji.io</td>
+</tr>
+</tbody>
+</table>
+
+<div class="callout callout-success">
+<strong>Total logged on Hetzner: 28 requests</strong> — matches the 28 requests that actually proxied to Hetzner. The other 4 are Gateway-level redirects (www/app/legal-terms/http→https) that never hit Hetzner.
+</div>
+
+<h3>Sample Log Entries</h3>
+
+<p><strong>noji.io vhost:</strong></p>
+<pre><code>3.151.119.203 - - [10/Apr/2026:06:41:12 +0200] "GET / HTTP/1.1" 200 152302 "-" "phase0-smoke-test/fd-1051-final-report"
+3.151.119.203 - - [10/Apr/2026:06:41:14 +0200] "GET /blog/ HTTP/1.1" 200 63813 "-" "phase0-smoke-test/fd-1051-final-report"
+3.151.119.203 - - [10/Apr/2026:06:41:15 +0200] "GET /ios/ HTTP/1.1" 200 101612 "-" "phase0-smoke-test/fd-1051-final-report"
+3.151.119.203 - - [10/Apr/2026:06:41:17 +0200] "GET /android/ HTTP/1.1" 200 101784 "-" "phase0-smoke-test/fd-1051-final-report"
+3.151.119.203 - - [10/Apr/2026:06:41:18 +0200] "GET /spanish-flashcards/ HTTP/1.1" 200 128345 "-" "phase0-smoke-test/fd-1051-final-report"</code></pre>
+
+<p><strong>api-de vhost:</strong></p>
+<pre><code>3.151.119.203 - - [10/Apr/2026:06:41:09 +0200] "GET /api/health/database HTTP/1.1" 200 16 "-" "phase0-smoke-test/fd-1051-final-report" 0.004
+3.151.119.203 - - [10/Apr/2026:06:41:09 +0200] "GET /api/health/database HTTP/1.1" 200 16 "-" "phase0-smoke-test/fd-1051-final-report" 0.004</code></pre>
+
+<p><strong>content.noji.io vhost:</strong></p>
+<pre><code>3.151.119.203 - - [10/Apr/2026:06:41:08 +0200] "GET / HTTP/1.1" 200 0 "-" "phase0-smoke-test/fd-1051-final-report"</code></pre>
+
+<p><strong>ai-api.noji.io vhost:</strong></p>
+<pre><code>3.151.119.203 - - [10/Apr/2026:06:41:06 +0200] "GET / HTTP/1.1" 404 22 "-" "phase0-smoke-test/fd-1051-final-report"</code></pre>
+
+<div class="callout">
+<strong>Note:</strong> The source IP <code>3.151.119.203</code> is an AWS us-east-2 address — the NAT IP of the EKS cluster egressing to Hetzner.
+</div>
+
+<hr>
+
+<h2 id="findings">Key Findings</h2>
+
+<h3><span class="check">✓</span> Per-Domain SNI Routing Works</h3>
+
+<p>Previously (with a single <code>hetzner-upstream</code> Service), all traffic arrived at Hetzner with <code>SNI=noji.io</code>, causing Hetzner's nginx to route <code>content.noji.io</code> and <code>api-de.noji.io</code> requests to the wrong vhost (the <code>noji.io</code> vhost). This was a silent data corruption bug — status codes matched but response bodies came from the wrong backend.</p>
+
+<p>The fix (4 separate per-domain upstreams, each with its own BackendTLSPolicy hostname) is verified working: each domain now lands in its correct Hetzner vhost log.</p>
+
+<h3><span class="check">✓</span> Gateway-Level Redirects Bypass Hetzner</h3>
+
+<p>Four routes return responses directly from the Gateway without proxying to Hetzner:</p>
+<ul>
+<li><code>www.noji.io/*</code> → 301 to <code>noji.io</code> (via RequestRedirect filter)</li>
+<li><code>app.noji.io/*</code> → 301 to <code>noji.io</code> (via RequestRedirect filter)</li>
+<li><code>noji.io/legal/terms</code> → 301 to Google Docs (via RequestRedirect filter)</li>
+<li><code>http://*.noji.io/*</code> → 301 to HTTPS (via http-to-https-redirect HTTPRoute)</li>
+</ul>
+<p>These work at the Gateway level, offloading Hetzner from handling pure-redirect traffic.</p>
+
+<h3><span class="check">✓</span> TLS Stack End-to-End</h3>
+
+<p>The TLS chain is verified:</p>
+<ul>
+<li><strong>Client → EKS NLB:</strong> TLS terminated by Gateway Fabric using <code>noji-io-tls-secret</code> (wildcard <code>*.noji.io</code> cert from Doppler)</li>
+<li><strong>EKS Gateway → Hetzner:</strong> Re-encrypted using <code>wellKnownCACertificates: System</code>, with per-domain SNI matching Hetzner's wildcard cert</li>
+</ul>
+
+<h3><span class="check">✓</span> Host Header Preserved</h3>
+
+<p>NGF sends <code>Host: $gw_api_compliant_host</code> to the upstream, preserving the original <code>Host</code> header from the client request. Combined with per-domain SNI, this ensures Hetzner's nginx matches the correct <code>server_name</code> block.</p>
+
+<hr>
+
+<h2 id="reproduction">Reproduction</h2>
+
+<h3>Smoke Test Script</h3>
+
+<pre><code>NLB_IP=$(dig +short k8s-noji-nojingin-4bc7d727bd-d0dac97fc5035502.elb.us-east-2.amazonaws.com | head -1)
+UA="phase0-smoke-test/fd-1051-final-report"
+
+for test in \
+  "ai-api.noji.io|/" \
+  "content.noji.io|/" \
+  "api-de.noji.io|/api/health/database" \
+  "api-proxy-us.noji.io|/api/health/database" \
+  "www.noji.io|/" \
+  "app.noji.io|/" \
+  "noji.io|/" \
+  "noji.io|/blog/" \
+  "noji.io|/ios/" \
+  "noji.io|/android/" \
+  "noji.io|/spanish-flashcards/" \
+  "noji.io|/ai-flashcard-generator/" \
+  "noji.io|/de/" \
+  "noji.io|/ja/" \
+  "noji.io|/es/" \
+  "noji.io|/_next/data/test.json" \
+  "noji.io|/_next/static/test.js" \
+  "noji.io|/_next/image?url=test&amp;w=64&amp;q=75" \
+  "noji.io|/js/test.js" \
+  "noji.io|/icons/test.png" \
+  "noji.io|/favicon-32x32.png" \
+  "noji.io|/api/health/database" \
+  "noji.io|/robots.txt" \
+  "noji.io|/legal/terms" \
+  "noji.io|/.well-known/apple-app-site-association" \
+  "noji.io|/.well-known/assetlinks.json" \
+  "noji.io|/decks" \
+  "noji.io|/login" \
+  "noji.io|/sign-up" \
+  "noji.io|/get-started" \
+  "noji.io|/settings" \
+; do
+  IFS='|' read -r h p &lt;&lt;&lt; "$test"
+  code=$(curl -sk -A "$UA" --resolve "$h:443:$NLB_IP" -o /dev/null -w "%{http_code}" "https://${h}${p}" --max-time 15)
+  echo "  $h$p → $code"
+done</code></pre>
+
+<h3>Hetzner Log Verification</h3>
+
+<pre><code># SSH into Hetzner prod
+ssh andy@162.55.234.20
+
+# Count hits per vhost log
+tail -1000 /var/www/web/production/log/nginx.access.log | grep -c 'fd-1051-final-report'
+tail -10000 /var/www/ankipro/api-production/log/nginx.access.log | grep -c 'fd-1051-final-report'
+tail -1000 /var/www/ankipro/landing-back/log/nginx.access.log | grep -c 'fd-1051-final-report'
+tail -1000 /var/www/ankipro/ai-api/log/nginx.access.log | grep -c 'fd-1051-final-report'</code></pre>
+
+<h3>Datadog Query</h3>
+
+<pre><code>service:noji-nginx @http.useragent:"phase0-smoke-test/fd-1051-final-report"</code></pre>
+
+<div class="callout callout-warning">
+<strong>Note:</strong> Datadog only ships 4xx/5xx logs from Hetzner Vector — 2xx successes are not forwarded. Direct access log checking on Hetzner is required to verify successful proxy requests.
+</div>
+
+<hr>
+
+<h2 id="prerequisites">Prerequisites to DNS Cutover</h2>
+
+<p>Before flipping DNS from Hetzner → EKS NLB for production domains, the following must be in place:</p>
+
+<h3>Completed</h3>
+<ul class="checklist">
+<li class="done">Phase 0 HTTPRoutes deployed on prod cluster (<code>phase0-noji-io</code>, <code>phase0-content</code>, <code>phase0-api-de</code>, <code>phase0-ai-api</code>)</li>
+<li class="done">4 per-domain hetzner-upstream Services + BackendTLSPolicies</li>
+<li class="done">Manually created EndpointSlices (all 4, pointing to 162.55.234.20:443 with <code>conditions.ready: true</code>)</li>
+<li class="done">HTTP→HTTPS redirect HTTPRoute</li>
+<li class="done">www/app → noji.io redirect HTTPRoutes</li>
+<li class="done">Smoke test validates all routes</li>
+<li class="done">Hetzner vhost logs confirm correct per-domain routing</li>
+</ul>
+
+<h3>Outstanding (Not Blocking, but Recommended)</h3>
+<ul class="checklist">
+<li class="pending"><strong>R5: Hetzner upstream localhost fix</strong> — <code>ankipro-frontend</code> PR #9517 + <code>ankipro-api</code> PR #4191 must be merged and deployed before DNS cutover to prevent double-proxy loop risk</li>
+<li class="pending"><strong>Cloudflare proxy enablement</strong> — Enable CF proxy (orange cloud) on <code>ai-api.noji.io</code>, <code>api-de.noji.io</code>, <code>api-proxy-us.noji.io</code> DNS records before cutover to provide rollback buffer</li>
+<li class="pending"><strong>Short TTL on DNS records</strong> — Set TTL=60s on all production hostnames 24h before cutover to allow fast rollback</li>
+<li class="pending"><strong>Monitoring dashboard</strong> — Set up real-time error rate monitoring for the NLB + Hetzner upstream path</li>
+<li class="pending"><strong>Rollback plan documented</strong> — Known-good DNS values stored, rollback procedure tested</li>
+</ul>
+
+<h3>Manual Operational Notes</h3>
+
+<div class="callout callout-warning">
+<strong>EndpointSlice drift:</strong> ArgoCD excludes EndpointSlice from GitOps sync. The 4 EndpointSlices on the prod cluster are <strong>manually managed</strong>. If they're deleted, the Phase 0 proxy breaks silently (upstream falls back to <code>unix:/var/run/nginx/nginx-503-server.sock</code>, returning 503).
+</div>
+
+<p>Current EndpointSlices on prod (verify with <code>kubectl --kubeconfig ~/.kube/delighthub/dormitory-a-noji-prod.yaml -n noji get endpointslice</code>):</p>
+<ul>
+<li><code>hetzner-upstream-noji-1</code> → <code>162.55.234.20:443</code></li>
+<li><code>hetzner-upstream-content-1</code> → <code>162.55.234.20:443</code></li>
+<li><code>hetzner-upstream-api-de-1</code> → <code>162.55.234.20:443</code></li>
+<li><code>hetzner-upstream-ai-api-1</code> → <code>162.55.234.20:443</code></li>
+</ul>
+
+<p><strong>Long-term fix:</strong> Move EndpointSlice creation to Pulumi (managed outside ArgoCD). Tracked separately.</p>
+
+</div>
+</body>
+</html>

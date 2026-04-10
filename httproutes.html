@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EKS HTTPRoutes — dormitory-a-noji</title>
+<style>
+  :root {
+    --bg: #ffffff;
+    --fg: #1f2328;
+    --muted: #656d76;
+    --border: #d1d9e0;
+    --border-muted: #eaeef2;
+    --code-bg: #f6f8fa;
+    --code-border: #d1d9e0;
+    --link: #0969da;
+    --accent: #0969da;
+    --success: #1a7f37;
+    --success-bg: #dafbe1;
+    --warning: #9a6700;
+    --warning-bg: #fff8c5;
+    --danger: #d1242f;
+    --danger-bg: #ffebe9;
+    --table-stripe: #f6f8fa;
+    --prod: #0969da;
+    --prod-bg: #ddf4ff;
+    --dev: #8250df;
+    --dev-bg: #fbefff;
+    --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0d1117;
+      --fg: #e6edf3;
+      --muted: #848d97;
+      --border: #30363d;
+      --border-muted: #21262d;
+      --code-bg: #161b22;
+      --code-border: #30363d;
+      --link: #2f81f7;
+      --accent: #2f81f7;
+      --success: #3fb950;
+      --success-bg: #0f2912;
+      --warning: #d29922;
+      --warning-bg: #2d2100;
+      --danger: #f85149;
+      --danger-bg: #2d0a0a;
+      --table-stripe: #161b22;
+      --prod: #2f81f7;
+      --prod-bg: #0c2d6b;
+      --dev: #a371f7;
+      --dev-bg: #2c1a4a;
+    }
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji";
+    line-height: 1.6;
+    color: var(--fg);
+    background: var(--bg);
+    margin: 0;
+    padding: 32px 16px;
+    font-size: 16px;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .container { max-width: 1080px; margin: 0 auto; }
+
+  header {
+    border-bottom: 2px solid var(--border);
+    padding-bottom: 16px;
+    margin-bottom: 24px;
+  }
+
+  h1 {
+    font-size: 2em;
+    font-weight: 600;
+    line-height: 1.25;
+    margin: 0 0 16px 0;
+  }
+
+  h2 {
+    font-size: 1.5em;
+    font-weight: 600;
+    margin: 32px 0 16px 0;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border-muted);
+  }
+
+  h3 {
+    font-size: 1.2em;
+    font-weight: 600;
+    margin: 24px 0 12px 0;
+  }
+
+  h4 {
+    font-size: 1em;
+    font-weight: 600;
+    margin: 16px 0 8px 0;
+  }
+
+  p { margin: 0 0 16px 0; }
+
+  a { color: var(--link); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+
+  code {
+    font-family: var(--mono);
+    font-size: 0.9em;
+    background: var(--code-bg);
+    border: 1px solid var(--code-border);
+    border-radius: 4px;
+    padding: 1px 6px;
+    white-space: nowrap;
+  }
+
+  pre {
+    background: var(--code-bg);
+    border: 1px solid var(--code-border);
+    border-radius: 6px;
+    padding: 16px;
+    overflow-x: auto;
+    margin: 0 0 16px 0;
+    line-height: 1.45;
+  }
+
+  pre code {
+    background: none; border: none; padding: 0;
+    font-size: 0.875em; white-space: pre;
+  }
+
+  .meta {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 12px 16px;
+    margin: 16px 0;
+    font-size: 0.9em;
+  }
+
+  .meta-row { display: flex; margin: 4px 0; }
+  .meta-label { font-weight: 600; min-width: 140px; color: var(--muted); }
+  .meta-value { font-family: var(--mono); font-size: 0.875em; word-break: break-all; }
+
+  table {
+    border-collapse: collapse;
+    width: 100%;
+    margin: 16px 0 24px 0;
+    font-size: 0.875em;
+    display: block;
+    overflow-x: auto;
+  }
+
+  table thead { background: var(--code-bg); }
+  table th {
+    font-weight: 600;
+    text-align: left;
+    padding: 10px 14px;
+    border: 1px solid var(--border);
+    white-space: nowrap;
+  }
+  table td {
+    padding: 8px 14px;
+    border: 1px solid var(--border);
+    vertical-align: top;
+  }
+  table tbody tr:nth-child(even) { background: var(--table-stripe); }
+  table code { white-space: nowrap; font-size: 0.9em; }
+
+  .badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 10px;
+    font-size: 0.78em;
+    font-weight: 600;
+    line-height: 1.5;
+  }
+  .badge-prod { background: var(--prod-bg); color: var(--prod); }
+  .badge-dev { background: var(--dev-bg); color: var(--dev); }
+  .badge-success { background: var(--success-bg); color: var(--success); }
+  .badge-warning { background: var(--warning-bg); color: var(--warning); }
+  .badge-danger { background: var(--danger-bg); color: var(--danger); }
+
+  .callout {
+    border-left: 4px solid var(--accent);
+    background: var(--code-bg);
+    padding: 12px 16px;
+    margin: 16px 0;
+    border-radius: 0 6px 6px 0;
+  }
+  .callout-warning { border-left-color: var(--warning); background: var(--warning-bg); }
+  .callout-success { border-left-color: var(--success); background: var(--success-bg); }
+  .callout-danger { border-left-color: var(--danger); background: var(--danger-bg); }
+
+  .toc {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 16px 20px;
+    margin: 0 0 24px 0;
+  }
+  .toc-title {
+    font-weight: 600;
+    margin-bottom: 8px;
+    font-size: 0.9em;
+    text-transform: uppercase;
+    color: var(--muted);
+    letter-spacing: 0.05em;
+  }
+  .toc ul { padding-left: 20px; margin: 0; }
+
+  .route-card {
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 16px 20px;
+    margin: 16px 0;
+    background: var(--bg);
+  }
+  .route-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .route-name {
+    font-family: var(--mono);
+    font-size: 1em;
+    font-weight: 600;
+  }
+  .route-hostname {
+    font-family: var(--mono);
+    font-size: 0.875em;
+    color: var(--muted);
+  }
+  .route-rules {
+    font-size: 0.875em;
+    margin-top: 8px;
+  }
+  .route-rules table { margin: 0; }
+
+  .path-list { display: flex; flex-wrap: wrap; gap: 4px; }
+  .path-list code {
+    font-size: 0.8em;
+    display: inline-block;
+    margin: 2px 0;
+  }
+
+  .nav-links {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+  }
+  .nav-links a {
+    padding: 6px 12px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font-size: 0.875em;
+  }
+
+  @media (max-width: 640px) {
+    body { padding: 16px 12px; font-size: 15px; }
+    h1 { font-size: 1.5em; }
+    h2 { font-size: 1.25em; }
+    pre { font-size: 0.8em; }
+    .meta-label { min-width: 100px; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+<header>
+  <h1>EKS HTTPRoutes — dormitory-a-noji</h1>
+  <div class="nav-links">
+    <a href="./">← Reports index</a>
+    <a href="./phase0-validation.html">Phase 0 Validation Report</a>
+  </div>
+  <div class="meta">
+    <div class="meta-row"><span class="meta-label">Date:</span><span class="meta-value">2026-04-10</span></div>
+    <div class="meta-row"><span class="meta-label">Clusters:</span><span class="meta-value">dormitory-a-noji-dev, dormitory-a-noji-prod</span></div>
+    <div class="meta-row"><span class="meta-label">Namespace:</span><span class="meta-value">noji</span></div>
+    <div class="meta-row"><span class="meta-label">Gateway:</span><span class="meta-value">noji (nginx-gateway-fabric)</span></div>
+    <div class="meta-row"><span class="meta-label">Linear:</span><span class="meta-value"><a href="https://linear.app/delightroom/issue/FD-1051">FD-1051</a></span></div>
+  </div>
+</header>
+
+<nav class="toc">
+  <div class="toc-title">Contents</div>
+  <ul>
+    <li><a href="#overview">Overview</a></li>
+    <li><a href="#gateway">Shared Gateway Resource</a></li>
+    <li><a href="#hostname-map">Hostname → Backend Map</a></li>
+    <li><a href="#prod-routes">Production Cluster HTTPRoutes</a></li>
+    <li><a href="#dev-routes">Dev Cluster HTTPRoutes</a></li>
+    <li><a href="#backend-tls">BackendTLSPolicies</a></li>
+    <li><a href="#services">Backend Services</a></li>
+    <li><a href="#anomalies">Known Anomalies</a></li>
+  </ul>
+</nav>
+
+<h2 id="overview">Overview</h2>
+
+<p>The <code>dormitory-a-noji</code> cluster serves two environments — <strong>dev</strong> (staging workloads) and <strong>prod</strong> (production workloads) — both sharing the same Helm chart topology but configured differently via <code>values.dev.yaml</code> and <code>values.prod.yaml</code>.</p>
+
+<p>All HTTPRoutes attach to the shared <code>noji</code> Gateway and are organized into two categories:</p>
+
+<ul>
+  <li><strong>Gateway-level routes</strong> (<code>noji-gateway</code> chart) — handle domain-level routing, redirects, and Phase 0 Hetzner proxy-back. These live in <code>clusters/dormitory-a-noji/noji-gateway/templates/</code>.</li>
+  <li><strong>Service-level routes</strong> (per-service charts) — simple catch-all routes owned by individual application charts for their own hostnames. These live in <code>clusters/dormitory-a-noji/{noji-ai-api,noji-ankipro-api,...}/templates/httproute.yaml</code>.</li>
+</ul>
+
+<h2 id="gateway">Shared Gateway Resource</h2>
+
+<p>One Gateway <code>noji</code> is deployed on each cluster with two listeners:</p>
+
+<table>
+<thead><tr><th>Listener</th><th>Port</th><th>Protocol</th><th>TLS</th></tr></thead>
+<tbody>
+<tr><td><code>http</code></td><td>80</td><td>HTTP</td><td>—</td></tr>
+<tr><td><code>https</code></td><td>443</td><td>HTTPS</td><td>Terminate, cert: <code>noji-io-tls-secret</code> (wildcard <code>*.noji.io</code>)</td></tr>
+</tbody>
+</table>
+
+<p>The Gateway class is <code>nginx</code>, backed by NGINX Gateway Fabric v2.4.0. Both listeners use <code>allowedRoutes.namespaces.from: Same</code>, restricting HTTPRoutes to the <code>noji</code> namespace.</p>
+
+<h2 id="hostname-map">Hostname → Backend Map</h2>
+
+<p>High-level view of which hostname is served by which cluster and backend:</p>
+
+<table>
+<thead>
+<tr><th>Hostname</th><th>Cluster</th><th>HTTPRoute</th><th>Backend</th><th>Purpose</th></tr>
+</thead>
+<tbody>
+<tr><td colspan="5" style="background:var(--code-bg); font-weight:600; text-align:center;">Production Hostnames (Phase 0 proxy to Hetzner)</td></tr>
+<tr><td><code>noji.io</code></td><td><span class="badge badge-prod">prod</span></td><td><code>phase0-noji-io</code></td><td><code>hetzner-upstream-noji</code></td><td>15-rule path routing → Hetzner</td></tr>
+<tr><td><code>content.noji.io</code></td><td><span class="badge badge-prod">prod</span></td><td><code>phase0-content</code></td><td><code>hetzner-upstream-content</code></td><td>Catch-all → Hetzner WordPress</td></tr>
+<tr><td><code>api-de.noji.io</code></td><td><span class="badge badge-prod">prod</span></td><td><code>phase0-api-de</code></td><td><code>hetzner-upstream-api-de</code></td><td>Catch-all → Hetzner Rails</td></tr>
+<tr><td><code>api-proxy-us.noji.io</code></td><td><span class="badge badge-prod">prod</span></td><td><code>phase0-api-de</code></td><td><code>hetzner-upstream-api-de</code></td><td>Same route as api-de</td></tr>
+<tr><td><code>ai-api.noji.io</code></td><td><span class="badge badge-prod">prod</span></td><td><code>phase0-ai-api</code></td><td><code>hetzner-upstream-ai-api</code></td><td>Catch-all → Hetzner AI API</td></tr>
+<tr><td><code>www.noji.io</code></td><td><span class="badge badge-prod">prod</span></td><td><code>phase0-redirect-www</code></td><td>— (301)</td><td>Gateway redirect → noji.io</td></tr>
+<tr><td><code>app.noji.io</code></td><td><span class="badge badge-prod">prod</span></td><td><code>phase0-redirect-app</code></td><td>— (301)</td><td>Gateway redirect → noji.io</td></tr>
+<tr><td><code>*.noji.io</code> (HTTP :80)</td><td><span class="badge badge-prod">prod</span></td><td><code>http-to-https-redirect</code></td><td>— (301)</td><td>HTTP → HTTPS redirect</td></tr>
+<tr><td colspan="5" style="background:var(--code-bg); font-weight:600; text-align:center;">Production Direct K8s Hostnames</td></tr>
+<tr><td><code>api-production-new.noji.io</code></td><td><span class="badge badge-prod">prod</span></td><td><code>ankipro-api</code></td><td><code>ankipro-api</code>:80</td><td>Direct to K8s Rails (new prod API endpoint)</td></tr>
+<tr><td colspan="5" style="background:var(--code-bg); font-weight:600; text-align:center;">Dev / Staging Hostnames</td></tr>
+<tr><td><code>api-staging.noji.io</code></td><td><span class="badge badge-dev">dev</span></td><td><code>api-staging</code></td><td>landing-frontend / ankipro-web / ankipro-api</td><td>14-rule path routing (split between 3 backends)</td></tr>
+<tr><td><code>staging.noji.io</code></td><td><span class="badge badge-dev">dev</span></td><td><code>landing-frontend</code> + <code>ankipro-web</code></td><td>landing-frontend:80 AND ankipro-web:80</td><td><span class="badge badge-warning">Conflict — see anomalies</span></td></tr>
+<tr><td><code>content-staging.noji.io</code></td><td><span class="badge badge-dev">dev</span></td><td><code>landing-backend</code></td><td><code>landing-backend</code>:80</td><td>Direct to K8s WordPress</td></tr>
+<tr><td><code>ai-api-staging.noji.io</code></td><td><span class="badge badge-dev">dev</span></td><td><code>ai-api</code></td><td><code>ai-api</code>:80</td><td>Direct to K8s AI API</td></tr>
+<tr><td><code>mathjax.noji.dev</code></td><td><span class="badge badge-dev">dev</span></td><td><code>mathjax</code></td><td><code>mathjax</code>:80</td><td>Direct to K8s MathJax</td></tr>
+<tr><td><code>*.noji.io</code> (HTTP :80)</td><td><span class="badge badge-dev">dev</span></td><td><code>http-to-https-redirect</code></td><td>— (301)</td><td>HTTP → HTTPS redirect</td></tr>
+</tbody>
+</table>
+
+<h2 id="prod-routes">Production Cluster HTTPRoutes</h2>
+
+<p>8 HTTPRoutes on <code>dormitory-a-noji-prod</code>. All Phase 0 routes forward to Hetzner via dedicated per-domain upstreams with TLS SNI matching.</p>
+
+<div class="route-card">
+  <div class="route-card-header">
+    <span class="route-name">phase0-noji-io</span>
+    <span class="badge badge-prod">prod</span>
+  </div>
+  <div class="route-hostname">Hostname: <code>noji.io</code> → backend: <code>hetzner-upstream-noji:443</code></div>
+  <p style="margin:8px 0; font-size:0.875em;"><strong>15 rules</strong> — path-based routing skeleton matching the Hetzner <code>production-frontend.conf</code> vhost. All backendRefs point to the same hetzner-upstream-noji service (which proxies back to Hetzner via TLS). Path rules are defined now so Phase 1+ can swap individual backends to K8s services without restructuring.</p>
+
+  <table>
+    <thead><tr><th>#</th><th>Match</th><th>Backend</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td><code>Exact /</code>, <code>Exact /robots.txt</code></td><td>hetzner-upstream-noji:443</td></tr>
+      <tr><td>2</td><td><code>Exact /legal/terms</code></td><td>301 → docs.google.com</td></tr>
+      <tr><td>3</td><td><code>/library/_next/static</code>, <code>/js</code>, <code>/icons</code></td><td>hetzner-upstream-noji:443</td></tr>
+      <tr><td>4</td><td><code>/blog</code>, <code>/policy</code>, <code>/privacy-policy</code>, <code>/terms-of-use</code>, <code>/teachers</code>, <code>/students</code>, <code>/ios</code>, <code>/android</code></td><td>hetzner-upstream-noji:443</td></tr>
+      <tr><td>5</td><td><code>/ankipro-vs-anki</code>, <code>/ankipro-vs-quizlet</code>, <code>/ankimobile-vs-anki-pro</code>, <code>/anki-pro-vs-ankidroid</code>, <code>/noji-vs-anki</code>, <code>/noji-vs-quizlet</code>, <code>/anki-vs-noji</code>, <code>/anki-app</code></td><td>hetzner-upstream-noji:443</td></tr>
+      <tr><td>6</td><td><code>/language-learners</code>, <code>/spaced-repetition</code>, <code>/live-collaboration</code>, <code>/image-occlusion</code>, <code>/notes-to-flashcards</code>, <code>/pdf2anki</code>, <code>/pdf-to-anki</code>, <code>/ai-article-generator</code></td><td>hetzner-upstream-noji:443</td></tr>
+      <tr><td>7</td><td><code>/ai-flashcard-generator</code>, <code>/ai-test-generator</code>, <code>/ai-vocabulary-generator</code>, <code>/ai-video-summarizer</code>, <code>/ai-article-summarizer</code>, <code>/french-flashcards</code>, <code>/spanish-flashcards</code>, <code>/korean-flashcards</code></td><td>hetzner-upstream-noji:443</td></tr>
+      <tr><td>8</td><td><code>/arabic-flashcards</code>, <code>/chinese-flashcards</code>, <code>/german-flashcards</code>, <code>/japanese-flashcards</code>, <code>/nursing-flashcards</code>, <code>/mcat-flashcards</code>, <code>/usmle-flashcards</code>, <code>/medical-flashcards</code></td><td>hetzner-upstream-noji:443</td></tr>
+      <tr><td>9</td><td><code>/math-flashcards</code>, <code>/physics-flashcards</code>, <code>/gre-flashcards</code>, <code>/anatomy-flashcards</code>, <code>/chemistry-flashcards</code>, <code>/psychology-flashcards</code>, <code>/biology-flashcards</code></td><td>hetzner-upstream-noji:443</td></tr>
+      <tr><td>10</td><td><code>/de</code>, <code>/en</code>, <code>/es</code>, <code>/pt-br</code>, <code>/fr</code>, <code>/pl</code>, <code>/ja</code> (locales)</td><td>hetzner-upstream-noji:443</td></tr>
+      <tr><td>11</td><td><code>/_next/data</code>, <code>/_next/static</code>, <code>/_next/image</code></td><td>hetzner-upstream-noji:443</td></tr>
+      <tr><td>12</td><td><code>/favicon*</code>, <code>/apple-icon*</code>, <code>/android-icon*</code>, <code>Exact /manifest.json</code></td><td>hetzner-upstream-noji:443</td></tr>
+      <tr><td>13</td><td><code>/api</code></td><td>hetzner-upstream-noji:443</td></tr>
+      <tr><td>14</td><td><code>/.well-known</code></td><td>hetzner-upstream-noji:443</td></tr>
+      <tr><td>15</td><td><code>/</code> (catch-all)</td><td>hetzner-upstream-noji:443</td></tr>
+    </tbody>
+  </table>
+  <p style="font-size:0.8em; color:var(--muted); margin-top:4px;">⚠ Under Gateway API spec, rules are limited to 16 per HTTPRoute. 15 rules — 1 under the limit.</p>
+</div>
+
+<div class="route-card">
+  <div class="route-card-header">
+    <span class="route-name">phase0-content</span>
+    <span class="badge badge-prod">prod</span>
+  </div>
+  <div class="route-hostname">Hostname: <code>content.noji.io</code></div>
+  <table>
+    <thead><tr><th>Rule</th><th>Match</th><th>Backend</th></tr></thead>
+    <tbody><tr><td>1</td><td>(catch-all)</td><td><code>hetzner-upstream-content:443</code></td></tr></tbody>
+  </table>
+</div>
+
+<div class="route-card">
+  <div class="route-card-header">
+    <span class="route-name">phase0-api-de</span>
+    <span class="badge badge-prod">prod</span>
+  </div>
+  <div class="route-hostname">Hostnames: <code>api-de.noji.io</code>, <code>api-proxy-us.noji.io</code></div>
+  <table>
+    <thead><tr><th>Rule</th><th>Match</th><th>Backend</th></tr></thead>
+    <tbody><tr><td>1</td><td>(catch-all)</td><td><code>hetzner-upstream-api-de:443</code></td></tr></tbody>
+  </table>
+</div>
+
+<div class="route-card">
+  <div class="route-card-header">
+    <span class="route-name">phase0-ai-api</span>
+    <span class="badge badge-prod">prod</span>
+  </div>
+  <div class="route-hostname">Hostname: <code>ai-api.noji.io</code></div>
+  <table>
+    <thead><tr><th>Rule</th><th>Match</th><th>Backend</th></tr></thead>
+    <tbody><tr><td>1</td><td>(catch-all)</td><td><code>hetzner-upstream-ai-api:443</code></td></tr></tbody>
+  </table>
+</div>
+
+<div class="route-card">
+  <div class="route-card-header">
+    <span class="route-name">phase0-redirect-www</span>
+    <span class="badge badge-prod">prod</span>
+  </div>
+  <div class="route-hostname">Hostname: <code>www.noji.io</code></div>
+  <table>
+    <thead><tr><th>Rule</th><th>Match</th><th>Filter</th></tr></thead>
+    <tbody><tr><td>1</td><td>(catch-all)</td><td>RequestRedirect → <code>https://noji.io</code> (301)</td></tr></tbody>
+  </table>
+</div>
+
+<div class="route-card">
+  <div class="route-card-header">
+    <span class="route-name">phase0-redirect-app</span>
+    <span class="badge badge-prod">prod</span>
+  </div>
+  <div class="route-hostname">Hostname: <code>app.noji.io</code></div>
+  <table>
+    <thead><tr><th>Rule</th><th>Match</th><th>Filter</th></tr></thead>
+    <tbody><tr><td>1</td><td>(catch-all)</td><td>RequestRedirect → <code>https://noji.io</code> (301)</td></tr></tbody>
+  </table>
+</div>
+
+<div class="route-card">
+  <div class="route-card-header">
+    <span class="route-name">http-to-https-redirect</span>
+    <span class="badge badge-prod">prod</span>
+  </div>
+  <div class="route-hostname">Hostnames: <code>*.noji.io</code>, <code>noji.io</code> — attached to <code>http</code> listener only</div>
+  <table>
+    <thead><tr><th>Rule</th><th>Match</th><th>Filter</th></tr></thead>
+    <tbody><tr><td>1</td><td>(catch-all on :80)</td><td>RequestRedirect → scheme: https (301)</td></tr></tbody>
+  </table>
+</div>
+
+<div class="route-card">
+  <div class="route-card-header">
+    <span class="route-name">ankipro-api</span>
+    <span class="badge badge-prod">prod</span>
+    <span class="badge badge-success">Direct K8s</span>
+  </div>
+  <div class="route-hostname">Hostname: <code>api-production-new.noji.io</code></div>
+  <table>
+    <thead><tr><th>Rule</th><th>Match</th><th>Backend</th></tr></thead>
+    <tbody><tr><td>1</td><td>(catch-all)</td><td><code>ankipro-api:80</code> (Rails on EKS)</td></tr></tbody>
+  </table>
+  <p style="font-size:0.875em; color:var(--muted); margin-top:8px;">Owned by the <code>noji-ankipro-api</code> chart. This is the new EKS-native API endpoint — separate from the Phase 0 proxy for api-de.noji.io.</p>
+</div>
+
+<h2 id="dev-routes">Dev Cluster HTTPRoutes</h2>
+
+<p>7 HTTPRoutes on <code>dormitory-a-noji-dev</code>. Dev does not proxy back to Hetzner — all routes terminate at real K8s services.</p>
+
+<div class="route-card">
+  <div class="route-card-header">
+    <span class="route-name">api-staging</span>
+    <span class="badge badge-dev">dev</span>
+  </div>
+  <div class="route-hostname">Hostname: <code>api-staging.noji.io</code> — owned by <code>noji-gateway</code> chart</div>
+  <p style="margin:8px 0; font-size:0.875em;"><strong>14 rules</strong> — mirrors the staging Hetzner <code>staging.conf</code> vhost which serves Landing, Frontend, and API from one domain. Splits traffic across three K8s services.</p>
+  <table>
+    <thead><tr><th>#</th><th>Match</th><th>Backend</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td><code>Exact /</code>, <code>Exact /robots.txt</code></td><td>landing-frontend:80</td></tr>
+      <tr><td>2</td><td><code>Exact /legal/terms</code></td><td>301 → docs.google.com</td></tr>
+      <tr><td>3</td><td><code>/library/_next/static</code>, <code>/js</code>, <code>/icons</code></td><td>ankipro-web:80</td></tr>
+      <tr><td>4</td><td>Landing paths (<code>/blog</code>, <code>/policy</code>, <code>/ios</code>, <code>/android</code>, +4)</td><td>landing-frontend:80</td></tr>
+      <tr><td>5</td><td>Comparison pages (<code>/ankipro-vs-anki</code>, +7)</td><td>landing-frontend:80</td></tr>
+      <tr><td>6</td><td>Feature/AI pages (<code>/language-learners</code>, +7)</td><td>landing-frontend:80</td></tr>
+      <tr><td>7</td><td>AI + language flashcards (<code>/ai-flashcard-generator</code>, +7)</td><td>landing-frontend:80</td></tr>
+      <tr><td>8</td><td>Subject flashcards (<code>/arabic-flashcards</code>, +7)</td><td>landing-frontend:80</td></tr>
+      <tr><td>9</td><td>Science flashcards (<code>/math-flashcards</code>, +6)</td><td>landing-frontend:80</td></tr>
+      <tr><td>10</td><td>Locales (<code>/de</code>, <code>/en</code>, <code>/es</code>, <code>/pt-br</code>, <code>/fr</code>, <code>/pl</code>, <code>/ja</code>)</td><td>landing-frontend:80</td></tr>
+      <tr><td>11</td><td><code>/_next/data</code>, <code>/_next/static</code>, <code>/_next/image</code></td><td>landing-frontend:80</td></tr>
+      <tr><td>12</td><td><code>/favicon*</code>, <code>/apple-icon*</code>, <code>/android-icon*</code>, <code>/manifest.json</code></td><td>landing-frontend:80</td></tr>
+      <tr><td>13</td><td><code>/api</code></td><td>ankipro-api:80</td></tr>
+      <tr><td>14</td><td><code>/</code> (catch-all)</td><td>ankipro-web:80</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<div class="route-card">
+  <div class="route-card-header">
+    <span class="route-name">ai-api</span>
+    <span class="badge badge-dev">dev</span>
+    <span class="badge badge-success">Direct K8s</span>
+  </div>
+  <div class="route-hostname">Hostname: <code>ai-api-staging.noji.io</code> — owned by <code>noji-ai-api</code> chart</div>
+  <table>
+    <thead><tr><th>Rule</th><th>Backend</th></tr></thead>
+    <tbody><tr><td>1 (catch-all)</td><td><code>ai-api:80</code></td></tr></tbody>
+  </table>
+</div>
+
+<div class="route-card">
+  <div class="route-card-header">
+    <span class="route-name">landing-backend</span>
+    <span class="badge badge-dev">dev</span>
+    <span class="badge badge-success">Direct K8s</span>
+  </div>
+  <div class="route-hostname">Hostname: <code>content-staging.noji.io</code> — owned by <code>noji-landing-backend</code> chart</div>
+  <table>
+    <thead><tr><th>Rule</th><th>Backend</th></tr></thead>
+    <tbody><tr><td>1 (catch-all)</td><td><code>landing-backend:80</code> (WordPress)</td></tr></tbody>
+  </table>
+</div>
+
+<div class="route-card">
+  <div class="route-card-header">
+    <span class="route-name">landing-frontend</span>
+    <span class="badge badge-dev">dev</span>
+    <span class="badge badge-warning">Hostname conflict</span>
+  </div>
+  <div class="route-hostname">Hostname: <code>staging.noji.io</code> — owned by <code>noji-landing-frontend</code> chart</div>
+  <table>
+    <thead><tr><th>Rule</th><th>Backend</th></tr></thead>
+    <tbody><tr><td>1 (catch-all)</td><td><code>landing-frontend:80</code></td></tr></tbody>
+  </table>
+</div>
+
+<div class="route-card">
+  <div class="route-card-header">
+    <span class="route-name">ankipro-web</span>
+    <span class="badge badge-dev">dev</span>
+    <span class="badge badge-warning">Hostname conflict</span>
+  </div>
+  <div class="route-hostname">Hostname: <code>staging.noji.io</code> — owned by <code>noji-ankipro-web</code> chart</div>
+  <table>
+    <thead><tr><th>Rule</th><th>Backend</th></tr></thead>
+    <tbody><tr><td>1 (catch-all)</td><td><code>ankipro-web:80</code></td></tr></tbody>
+  </table>
+  <p style="font-size:0.875em; color:var(--warning); margin-top:8px;">⚠ Both this route and <code>landing-frontend</code> claim <code>staging.noji.io</code> — see <a href="#anomalies">Known Anomalies</a>.</p>
+</div>
+
+<div class="route-card">
+  <div class="route-card-header">
+    <span class="route-name">mathjax</span>
+    <span class="badge badge-dev">dev</span>
+    <span class="badge badge-success">Direct K8s</span>
+  </div>
+  <div class="route-hostname">Hostname: <code>mathjax.noji.dev</code> — owned by <code>noji-mathjax</code> chart</div>
+  <table>
+    <thead><tr><th>Rule</th><th>Backend</th></tr></thead>
+    <tbody><tr><td>1 (catch-all)</td><td><code>mathjax:80</code></td></tr></tbody>
+  </table>
+</div>
+
+<div class="route-card">
+  <div class="route-card-header">
+    <span class="route-name">http-to-https-redirect</span>
+    <span class="badge badge-dev">dev</span>
+  </div>
+  <div class="route-hostname">Hostnames: <code>*.noji.io</code>, <code>noji.io</code> — attached to <code>http</code> listener only</div>
+  <table>
+    <thead><tr><th>Rule</th><th>Filter</th></tr></thead>
+    <tbody><tr><td>1 (catch-all on :80)</td><td>RequestRedirect → scheme: https (301)</td></tr></tbody>
+  </table>
+</div>
+
+<h2 id="backend-tls">BackendTLSPolicies</h2>
+
+<p>BackendTLSPolicies configure the TLS connection from the Gateway to the upstream. Each Phase 0 hetzner-upstream has its own policy with a matching SNI hostname to ensure Hetzner routes to the correct vhost.</p>
+
+<h3>Production Cluster</h3>
+
+<table>
+<thead><tr><th>Policy</th><th>Target Service</th><th>SNI Hostname</th><th>CA</th></tr></thead>
+<tbody>
+<tr><td><code>hetzner-upstream-noji-tls</code></td><td><code>hetzner-upstream-noji</code></td><td><code>noji.io</code></td><td><code>wellKnownCACertificates: System</code></td></tr>
+<tr><td><code>hetzner-upstream-content-tls</code></td><td><code>hetzner-upstream-content</code></td><td><code>content.noji.io</code></td><td><code>wellKnownCACertificates: System</code></td></tr>
+<tr><td><code>hetzner-upstream-api-de-tls</code></td><td><code>hetzner-upstream-api-de</code></td><td><code>api-de.noji.io</code></td><td><code>wellKnownCACertificates: System</code></td></tr>
+<tr><td><code>hetzner-upstream-ai-api-tls</code></td><td><code>hetzner-upstream-ai-api</code></td><td><code>ai-api.noji.io</code></td><td><code>wellKnownCACertificates: System</code></td></tr>
+</tbody>
+</table>
+
+<div class="callout callout-success">
+<strong>Why per-domain SNI matters:</strong> Initially a single <code>hetzner-upstream</code> Service was used with <code>SNI=noji.io</code> for all domains. This caused Hetzner's nginx to route <code>content.noji.io</code> and <code>api-de.noji.io</code> requests to the wrong vhost (the <code>noji.io</code> vhost) — a silent data corruption bug. The fix was splitting into 4 per-domain upstreams, each with its own BackendTLSPolicy hostname.
+</div>
+
+<h3>Dev Cluster</h3>
+
+<table>
+<thead><tr><th>Policy</th><th>Note</th></tr></thead>
+<tbody>
+<tr><td><code>hetzner-upstream-tls</code></td><td>Stale — remnant of earlier single-upstream testing. No longer used by any HTTPRoute. Should be cleaned up.</td></tr>
+</tbody>
+</table>
+
+<h2 id="services">Backend Services</h2>
+
+<h3>Production Cluster</h3>
+
+<table>
+<thead><tr><th>Service</th><th>Type</th><th>Purpose</th></tr></thead>
+<tbody>
+<tr><td><code>ankipro-api</code></td><td>ClusterIP</td><td>Rails API (serves api-production-new.noji.io directly)</td></tr>
+<tr><td><code>hetzner-upstream-noji</code></td><td>ClusterIP (headless)</td><td>Proxy target for noji.io → Hetzner</td></tr>
+<tr><td><code>hetzner-upstream-content</code></td><td>ClusterIP (headless)</td><td>Proxy target for content.noji.io → Hetzner</td></tr>
+<tr><td><code>hetzner-upstream-api-de</code></td><td>ClusterIP (headless)</td><td>Proxy target for api-de.noji.io → Hetzner</td></tr>
+<tr><td><code>hetzner-upstream-ai-api</code></td><td>ClusterIP (headless)</td><td>Proxy target for ai-api.noji.io → Hetzner</td></tr>
+</tbody>
+</table>
+
+<div class="callout callout-warning">
+<strong>EndpointSlice drift:</strong> Each headless hetzner-upstream Service requires a matching EndpointSlice pointing to <code>162.55.234.20:443</code>. ArgoCD excludes EndpointSlice from GitOps sync, so these are <strong>manually created</strong> and will not be restored automatically if deleted. See the Phase 0 Validation Report for the required manual steps.
+</div>
+
+<h3>Dev Cluster</h3>
+
+<table>
+<thead><tr><th>Service</th><th>Type</th><th>Purpose</th></tr></thead>
+<tbody>
+<tr><td><code>ai-api</code></td><td>ClusterIP</td><td>AI API (serves ai-api-staging.noji.io)</td></tr>
+<tr><td><code>ankipro-api</code></td><td>ClusterIP</td><td>Rails API (serves api-staging.noji.io /api routes)</td></tr>
+<tr><td><code>ankipro-web</code></td><td>ClusterIP</td><td>Frontend Next.js (serves api-staging.noji.io catch-all)</td></tr>
+<tr><td><code>landing-backend</code></td><td>ClusterIP</td><td>WordPress (serves content-staging.noji.io)</td></tr>
+<tr><td><code>landing-frontend</code></td><td>ClusterIP</td><td>Landing Next.js (serves api-staging.noji.io landing paths)</td></tr>
+<tr><td><code>mathjax</code></td><td>ClusterIP</td><td>MathJax service</td></tr>
+<tr><td><code>hetzner-upstream</code></td><td>ClusterIP (headless)</td><td><span class="badge badge-warning">Stale</span> — remnant of earlier testing</td></tr>
+</tbody>
+</table>
+
+<h2 id="anomalies">Known Anomalies</h2>
+
+<div class="callout callout-warning">
+<h4 style="margin-top:0">1. Dev: duplicate hostname <code>staging.noji.io</code></h4>
+<p>Two HTTPRoutes claim the same hostname:</p>
+<ul>
+<li><code>landing-frontend</code> → backend: <code>landing-frontend:80</code></li>
+<li><code>ankipro-web</code> → backend: <code>ankipro-web:80</code></li>
+</ul>
+<p>Under Gateway API spec, conflicting routes with equal specificity are resolved by creation timestamp (older wins). <code>landing-frontend</code> was created first (2026-02-27), so it currently wins. But this is fragile — a recreation could flip the resolution.</p>
+<p><strong>Suggested fix:</strong> Pick one hostname per service. Either move <code>ankipro-web</code> back to <code>staging-new.noji.io</code> or split <code>staging.noji.io</code> into a path-based route (like the production <code>phase0-noji-io</code> and dev <code>api-staging</code> routes).</p>
+</div>
+
+<div class="callout callout-warning">
+<h4 style="margin-top:0">2. Dev: stale <code>hetzner-upstream</code> Service + BackendTLSPolicy</h4>
+<p>The <code>hetzner-upstream</code> headless Service and <code>hetzner-upstream-tls</code> BackendTLSPolicy exist on dev as leftovers from earlier Phase 0 testing. They're not referenced by any HTTPRoute on dev (Phase 0 routes only run on prod) and should be cleaned up.</p>
+<p><strong>Suggested fix:</strong> <code>kubectl -n noji delete svc hetzner-upstream backendtlspolicy hetzner-upstream-tls</code></p>
+</div>
+
+<div class="callout callout-danger">
+<h4 style="margin-top:0">3. Prod: manually-managed EndpointSlices</h4>
+<p>The 4 EndpointSlices for Phase 0 upstreams (<code>hetzner-upstream-noji-1</code>, <code>-content-1</code>, <code>-api-de-1</code>, <code>-ai-api-1</code>) are created outside of GitOps because ArgoCD's EKS capability excludes EndpointSlice resources.</p>
+<p>If any of these are deleted, the Phase 0 proxy breaks silently — the upstream falls back to nginx's 503 socket. There is no automatic recovery.</p>
+<p><strong>Suggested long-term fix:</strong> Move EndpointSlice creation to Pulumi (managed outside ArgoCD). Tracked separately.</p>
+</div>
+
+</div>
+</body>
+</html>
